@@ -1,0 +1,44 @@
+plugins { id "com.android.application" }
+
+def versionDatei = rootProject.file("VERSION")
+def appVersion = versionDatei.exists() ? versionDatei.text.trim() : "1.0.0"
+def teile = appVersion.tokenize(".").collect { it.isInteger() ? it.toInteger() : 0 }
+while (teile.size() < 3) teile << 0
+def code = teile[0] * 1000000 + teile[1] * 1000 + teile[2]
+
+android {
+    namespace "de.mmcwerbung.messfoto"
+    compileSdk 34
+    defaultConfig {
+        applicationId "de.mmcwerbung.messfoto"
+        minSdk 28
+        targetSdk 34
+        versionCode code
+        versionName appVersion
+    }
+    // Die Web-App aus dem Ordner "web" wird unverändert in die App gepackt
+    sourceSets { main { assets.srcDirs = [rootProject.file("../web")] } }
+    signingConfigs {
+        mmc {
+            storeFile rootProject.file("messfoto-app.keystore")
+            storePassword "mmcwerbung"
+            keyAlias "messfoto"
+            keyPassword "mmcwerbung"
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.mmc
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.13.1"
+    implementation "androidx.webkit:webkit:1.11.0"
+}

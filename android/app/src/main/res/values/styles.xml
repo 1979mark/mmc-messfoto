@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kachel">#7fc31b</color>
+    <style name="Messfoto" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#7fc31b</item>
+        <item name="android:navigationBarColor">#ffffff</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#5e9410</item>
+        <item name="android:windowBackground">#f4f5f2</item>
+    </style>
+</resources>

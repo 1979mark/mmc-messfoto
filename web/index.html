@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7fc31b">
+<meta name="author" content="Mark Müller-Chytry, MMC-Werbung">
+<title>MMC Messfoto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--txt:#141714;--sub:#5d635c;--line:#dfe2dc;--acc:#7fc31b;--accd:#3b6d11;--accbg:#eaf3de;--warn:#fff4d6;--warntxt:#6b4a00;--err:#a32d2d;--btn:#eef0ec}
+@media (prefers-color-scheme:dark){:root{--bg:#161816;--card:#202320;--txt:#eef0ec;--sub:#a7ada5;--line:#343833;--acc:#8fd12a;--accd:#c0dd97;--accbg:#27330f;--warn:#3d3112;--warntxt:#fac775;--err:#f09595;--btn:#2b2f2a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{flex:1;font-size:17px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;color:var(--txt);background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--acc);color:#0f1411;border-color:var(--acc);font-weight:600}
+button.on{background:var(--accbg);border-color:var(--acc);color:var(--accd);font-weight:600}
+button.icon{padding:8px 10px;min-width:44px}
+button.danger{color:var(--err)}
+#bt{font-size:13px;padding:6px 10px;min-height:36px;border-radius:999px}
+#bt.ok{background:var(--accbg);color:var(--accd);border-color:var(--acc)}
+#bt.wait{background:var(--warn);color:var(--warntxt)}
+main{padding:12px;max-width:900px;margin:0 auto}
+.view{display:none}.view.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.sub{color:var(--sub);font-size:13px}
+.plist .card{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.thumb{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#888}
+.thumb div{padding:6px 8px;font-size:13px}
+#cwrap{position:relative;background:#000;border-radius:14px;overflow:hidden;touch-action:none}
+#cv{display:block;margin:0 auto;touch-action:none}
+#lupe{position:fixed;box-sizing:content-box;width:150px;height:150px;border-radius:50%;border:3px solid #7fc31b;display:none;pointer-events:none;background:#000;z-index:40}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.tools button{padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tools svg{width:22px;height:22px}
+#hint{font-size:14px;padding:10px 12px;border-radius:12px;background:var(--warn);color:var(--warntxt);margin-bottom:10px;min-height:62px;display:flex;align-items:center}
+#hint.idle{background:var(--btn);color:var(--sub)}
+input[type=text],input[type=search]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+label{font-size:13px;color:var(--sub);display:block;margin:8px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+td.v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f1411;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:20;display:none;max-width:90vw;text-align:center}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:none;align-items:center;justify-content:center}
+#ov .card{width:min(360px,90vw);text-align:center}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;margin:0 auto 10px;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25;display:none;align-items:flex-end;justify-content:center}
+#sheet .card{width:min(600px,100vw);border-radius:20px 20px 0 0;margin:0;max-height:85vh;overflow:auto}
+.big{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+code{font-size:12px;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+<button class="icon" id="back" aria-label="Zurück" style="display:none">&#8592;</button>
+<h1 id="title">MMC Messfoto</h1>
+<button id="bt">GLM verbinden</button>
+<button class="icon" id="gear" aria-label="Einstellungen">&#9881;</button>
+</header>
+<main>
+
+<section class="view" id="vProjects">
+<div class="card">
+<div class="row"><input type="text" id="newName" class="grow" placeholder="Neues Projekt, zum Beispiel Kunde Busch, Garage"><button class="pri" id="addProj">Anlegen</button></div>
+</div>
+<div class="plist" id="plist"></div>
+<p class="sub" id="noProj" style="text-align:center;display:none">Noch keine Projekte. Lege oben dein erstes Projekt an.</p>
+</section>
+
+<section class="view" id="vProject">
+<div class="row" style="margin-bottom:10px">
+<button class="pri grow" id="camBtn">Foto aufnehmen</button>
+<button class="grow" id="galBtn">Aus Galerie</button>
+</div>
+<div class="row">
+<button class="grow" id="listBtn">Messliste</button>
+<button class="grow" id="pdfBtn">PDF exportieren</button>
+</div>
+<div class="grid" id="pgrid"></div>
+<p class="sub" id="noPhoto" style="text-align:center;display:none;margin-top:20px">Noch keine Fotos. Mach ein Foto und bemaße es mit dem GLM.</p>
+<div class="row" style="margin-top:24px">
+<button class="grow" id="renProj">Projekt umbenennen</button>
+<button class="grow danger" id="delProj">Projekt löschen</button>
+</div>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="galIn" accept="image/*" multiple hidden>
+</section>
+
+<section class="view" id="vPhoto">
+<div id="hint"></div>
+<div id="cwrap"><canvas id="cv"></canvas></div><canvas id="lupe"></canvas>
+<div class="tools">
+<button data-m="select" title="Taste A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3l14 8-6 2-3 6z"/></svg>Auswahl</button>
+<button data-m="line" title="Taste L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M4 8v8M20 8v8"/></svg>Maßlinie</button>
+<button data-m="angle" title="Taste W"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M4 20L16 6M10 20a6 6 0 0 0-2-4"/></svg>Winkel</button>
+<button data-m="window" title="Taste R"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="1"/><rect x="8" y="8" width="8" height="8"/></svg>Fenster</button>
+<button data-m="area" title="Taste F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>Fläche</button>
+<button id="delBtn" class="danger" title="Taste Entf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Löschen</button>
+<button id="undoBtn" title="Taste Z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button>
+<button id="saveImg" title="Taste E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Bild</button>
+</div>
+<div class="card" id="panel" style="display:none"></div>
+<div class="row" style="margin-top:14px">
+<button class="grow" id="renPhoto">Foto umbenennen</button>
+<button class="grow danger" id="delPhoto">Foto löschen</button>
+</div>
+</section>
+
+<section class="view" id="vList">
+<div class="card">
+<p class="sub" style="margin-top:0">Messungen, die keiner Linie im Foto gehören, landen hier automatisch. Einfach am GLM messen, während diese Liste offen ist.</p>
+<div class="row"><button class="grow" id="manBtn">Wert von Hand</button><button class="grow" id="csvBtn">Als Tabelle (CSV)</button></div>
+</div>
+<div class="card" style="padding:4px 10px"><table><thead><tr><th>Bezeichnung</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
+</section>
+
+</main>
+
+<div id="toast"></div>
+<div id="ov"><div class="card"><div class="spin"></div><div id="ovT" style="font-weight:600"></div><div id="ovS" class="sub" style="margin-top:6px"></div><div class="bar"><i id="ovB"></i></div></div></div>
+<div id="sheet"><div class="card" id="sheetC"></div></div>
+
+<script src="jspdf.umd.min.js"></script>
+<script>
+'use strict';
+const VERSION='1.3.0';
+const APP=window.MessfotoApp||null;
+const SVC='02a6c0d0-0451-4000-b000-fb3210111989', CHR='02a6c0d1-0451-4000-b000-fb3210111989';
+const AUTHOR='Mark Müller-Chytry, MMC-Werbung';
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const nf3=new Intl.NumberFormat('de-DE',{minimumFractionDigits:3,maximumFractionDigits:3});
+const nf2=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fm=v=>v==null?'offen':nf3.format(v)+' m';
+const fa=v=>nf2.format(v)+' m²';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parseNum=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:null};
+
+/* ---------- Datenbank ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('mmc-messfoto',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('projects',{keyPath:'id'});const p=d.createObjectStore('photos',{keyPath:'id'});p.createIndex('projectId','projectId');d.createObjectStore('blobs')};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+const st=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const DB={all:s=>rq(st(s).getAll()),get:(s,k)=>rq(st(s).get(k)),put:(s,v,k)=>rq(k===undefined?st(s,'readwrite').put(v):st(s,'readwrite').put(v,k)),del:(s,k)=>rq(st(s,'readwrite').delete(k)),byProj:id=>rq(st('photos').index('projectId').getAll(id))};
+
+/* ---------- Zustand ---------- */
+const S={hist:[],lastSaved:null,queue:[],lz:0,view:'projects',project:null,photo:null,img:null,mode:'select',sel:null,draft:null,await:null,drag:null,k:1,dpr:1,urls:[]};
+
+/* ---------- Hilfen ---------- */
+let tT;function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',ms)}
+function busy(t,s,p){const o=$('#ov');if(t===false){o.style.display='none';return}o.style.display='flex';$('#ovT').textContent=t;$('#ovS').textContent=s||'';$('#ovB').style.width=(p==null?0:Math.round(p*100))+'%'}
+const tick=()=>new Promise(r=>setTimeout(r,30));
+function sheet(html){$('#sheetC').innerHTML=html;$('#sheet').style.display='flex'}
+function closeSheet(){$('#sheet').style.display='none'}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+function ask(title,val,cb){sheet(`<h3 style="margin-top:0">${esc(title)}</h3><input type="text" id="askIn" value="${esc(val)}"><div class="row" style="margin-top:12px"><button class="grow" id="askNo">Abbrechen</button><button class="pri grow" id="askOk">Übernehmen</button></div>`);const i=$('#askIn');i.focus();i.select();const ok=()=>{closeSheet();cb(i.value.trim())};$('#askOk').onclick=ok;$('#askNo').onclick=closeSheet;i.onkeydown=e=>{if(e.key==='Enter')ok()}}
+function confirmBox(title,txt,cb){sheet(`<h3 style="margin-top:0">${esc(title)}</h3><p>${esc(txt)}</p><div class="row"><button class="grow" id="cNo">Abbrechen</button><button class="grow danger" id="cOk">Ja, löschen</button></div>`);$('#cOk').onclick=()=>{closeSheet();cb()};$('#cNo').onclick=closeSheet}
+
+/* ---------- Navigation ---------- */
+function show(v){S.view=v;S.queue=[];document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id==='v'+v[0].toUpperCase()+v.slice(1)));$('#back').style.display=v==='projects'?'none':'';if(v!=='photo'){S.await=null}}
+$('#back').onclick=()=>{if(S.view==='photo'||S.view==='list')openProject(S.project.id);else showProjects()};
+window.addEventListener('popstate',()=>{});
+
+/* ---------- Projekte ---------- */
+async function showProjects(){S.project=null;show('projects');$('#title').textContent='MMC Messfoto';const ps=(await DB.all('projects')).sort((a,b)=>b.updated-a.updated);const box=$('#plist');box.innerHTML='';$('#noProj').style.display=ps.length?'none':'';for(const p of ps){const n=(await DB.byProj(p.id)).length;const d=document.createElement('div');d.className='card';d.innerHTML=`<div><div style="font-weight:600">${esc(p.name)}</div><div class="sub">${n} Fotos, ${(p.entries||[]).length} Einzelwerte, ${new Date(p.updated).toLocaleDateString('de-DE')}</div></div><span class="sub">&#8250;</span>`;d.onclick=()=>openProject(p.id);box.appendChild(d)}}
+$('#addProj').onclick=async()=>{const n=$('#newName').value.trim();if(!n){toast('Bitte zuerst einen Namen eingeben');return}const p={id:uid(),name:n,created:Date.now(),updated:Date.now(),entries:[]};await DB.put('projects',p);$('#newName').value='';openProject(p.id)};
+$('#newName').onkeydown=e=>{if(e.key==='Enter')$('#addProj').click()};
+async function touch(){S.project.updated=Date.now();await DB.put('projects',S.project)}
+
+async function openProject(id){S.project=await DB.get('projects',id);if(!S.project.entries)S.project.entries=[];S.photo=null;show('project');$('#title').textContent=S.project.name;S.urls.forEach(u=>URL.revokeObjectURL(u));S.urls=[];const ph=(await DB.byProj(id)).sort((a,b)=>a.created-b.created);const g=$('#pgrid');g.innerHTML='';$('#noPhoto').style.display=ph.length?'none':'';for(const p of ph){const b=await DB.get('blobs',p.id);const u=URL.createObjectURL(b);S.urls.push(u);const n=p.items.filter(i=>i.type!=='angle').length;const d=document.createElement('div');d.className='thumb';d.innerHTML=`<img src="${u}" alt=""><div><b>${esc(p.name)}</b><br><span class="sub">${n} Maße</span></div>`;d.onclick=()=>openPhoto(p.id);g.appendChild(d)}}
+$('#renProj').onclick=()=>ask('Projekt umbenennen',S.project.name,async v=>{if(!v)return;S.project.name=v;await touch();$('#title').textContent=v});
+$('#delProj').onclick=()=>confirmBox('Projekt löschen?','Das Projekt "'+S.project.name+'" mit allen Fotos und Maßen wird gelöscht. Das lässt sich nicht rückgängig machen.',async()=>{for(const p of await DB.byProj(S.project.id)){await DB.del('photos',p.id);await DB.del('blobs',p.id)}await DB.del('projects',S.project.id);toast('Projekt gelöscht');showProjects()});
+
+/* ---------- Fotos hinzufügen ---------- */
+$('#camBtn').onclick=()=>$('#camIn').click();$('#galBtn').onclick=()=>$('#galIn').click();
+$('#camIn').onchange=e=>addFiles(e.target.files,true);$('#galIn').onchange=e=>addFiles(e.target.files,false);
+async function addFiles(files,openAfter){files=[...files];if(!files.length)return;let last=null;const n0=(await DB.byProj(S.project.id)).length;for(let i=0;i<files.length;i++){busy('Foto wird gespeichert',`Foto ${i+1} von ${files.length}: verkleinern und ablegen`,i/files.length);await tick();try{const bmp=await createImageBitmap(files[i],{imageOrientation:'from-image'});const mx=2560,sc=Math.min(1,mx/Math.max(bmp.width,bmp.height));const w=Math.round(bmp.width*sc),h=Math.round(bmp.height*sc);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.88));const p={id:uid(),projectId:S.project.id,created:Date.now()+i,name:'Foto '+(n0+i+1),w,h,items:[]};await DB.put('blobs',blob,p.id);await DB.put('photos',p);last=p}catch(err){toast('Foto konnte nicht gelesen werden')}}busy(false);$('#camIn').value='';$('#galIn').value='';await touch();if(openAfter&&last&&files.length===1)openPhoto(last.id);else openProject(S.project.id)}
+
+/* ---------- Foto-Ansicht ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');
+async function openPhoto(id){S.photo=await DB.get('photos',id);const b=await DB.get('blobs',id);S.img=await createImageBitmap(b);S.sel=null;S.draft=null;S.await=null;S.hist=[];S.lastSaved=JSON.stringify(S.photo.items);show('photo');$('#title').textContent=S.photo.name;setMode('select');fit();renderPanel()}
+function fit(){if(!S.img)return;const W=$('#cwrap').clientWidth||window.innerWidth-24;const H=Math.max(240,window.innerHeight*0.62);const k=Math.min(W/S.img.width,H/S.img.height);S.dpr=window.devicePixelRatio||1;const cw=Math.round(S.img.width*k),ch=Math.round(S.img.height*k);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=Math.round(cw*S.dpr);cv.height=Math.round(ch*S.dpr);S.k=cv.width/S.img.width;draw()}
+window.addEventListener('resize',()=>{if(S.view==='photo')fit()});
+async function savePhoto(noHist){const now=JSON.stringify(S.photo.items);if(!noHist&&S.lastSaved!=null&&S.lastSaved!==now){S.hist.push(S.lastSaved);if(S.hist.length>50)S.hist.shift()}S.lastSaved=now;await DB.put('photos',S.photo);touch()}
+function undo(){if(!S.hist.length){toast('Nichts mehr zum Zurücknehmen');return}S.photo.items=JSON.parse(S.hist.pop());S.sel=null;S.await=null;S.queue=[];S.draft=null;savePhoto(true);draw();renderPanel();toast('Letzter Schritt zurückgenommen')}
+
+const COL={line:'#E24B4A',angle:'#378ADD',area:'#1D9E75'};
+function sizes(W){if(S.lz)return{lw:1.6/S.lz,fs:Math.max(16,W/34),tk:7/S.lz};const lw=Math.max(3,W/320);return{lw,fs:Math.max(16,W/34),tk:lw*4}}
+function labelBox(c,x,y,txt,fs,col,bg,ang){if(S.lz)return;ang=ang||0;if(ang>=Math.PI/2-0.001)ang-=Math.PI;if(ang<-Math.PI/2-0.001)ang+=Math.PI;c.font=`bold ${fs}px system-ui,sans-serif`;const tw=c.measureText(txt).width,pad=fs*0.35,h=fs*1.35,bw=tw+pad*2;
+ if(S.img){const co=Math.abs(Math.cos(ang)),si=Math.abs(Math.sin(ang)),ex=(co*bw+si*h)/2+2,ey=(si*bw+co*h)/2+2;x=Math.max(ex,Math.min(S.img.width-ex,x));y=Math.max(ey,Math.min(S.img.height-ey,y))}
+ c.save();c.translate(x,y);c.rotate(ang);c.fillStyle=bg||'rgba(255,255,255,0.93)';const r=fs*0.25,bx=-bw/2,by=-h/2;c.beginPath();c.moveTo(bx+r,by);c.arcTo(bx+bw,by,bx+bw,by+h,r);c.arcTo(bx+bw,by+h,bx,by+h,r);c.arcTo(bx,by+h,bx,by,r);c.arcTo(bx,by,bx+bw,by,r);c.fill();c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,fs*0.04);c.restore()}
+function angleOf(i){const a1=Math.atan2(i.ay-i.by,i.ax-i.bx),a2=Math.atan2(i.cy-i.by,i.cx-i.bx);let d=Math.abs(a1-a2)*180/Math.PI;if(d>180)d=360-d;return{d,a1,a2}}
+function itemText(i,awaiting){if(i.type==='line'){const t=awaiting?'messen ...':fm(i.value);return(i.label?i.label+': ':'')+t}if(i.type==='area'){const w=awaiting==='w'?'Breite messen ...':fm(i.w),h=awaiting==='h'?'Höhe messen ...':fm(i.h);let t=w+' x '+h;if(i.w!=null&&i.h!=null)t+=' = '+fa(i.w*i.h);return(i.label?i.label+': ':'')+t}if(i.type==='angle'){return(i.label?i.label+': ':'')+angleOf(i).d.toLocaleString('de-DE',{maximumFractionDigits:1})+'°'}}
+function drawItem(c,i,W,ui){const{lw,fs,tk}=sizes(W);const col=COL[i.type];c.lineCap='round';c.lineJoin='round';const aw=S.await&&S.await.id===i.id?S.await.f:null;
+ if(i.type==='line'){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(i.x1,i.y1);c.lineTo(i.x2,i.y2);c.stroke();const ang=Math.atan2(i.y2-i.y1,i.x2-i.x1),nx=-Math.sin(ang)*tk,ny=Math.cos(ang)*tk;c.beginPath();c.moveTo(i.x1-nx,i.y1-ny);c.lineTo(i.x1+nx,i.y1+ny);c.moveTo(i.x2-nx,i.y2-ny);c.lineTo(i.x2+nx,i.y2+ny);c.stroke();labelBox(c,(i.x1+i.x2)/2,(i.y1+i.y2)/2,itemText(i,aw),fs,'#A32D2D',aw?'rgba(255,238,200,0.95)':null,ang)}
+ else if(i.type==='wdraft'){c.strokeStyle='#E24B4A';c.lineWidth=lw;c.setLineDash([lw*3,lw*2]);c.strokeRect(Math.min(i.x1,i.x2),Math.min(i.y1,i.y2),Math.abs(i.x2-i.x1),Math.abs(i.y2-i.y1));c.setLineDash([])}
+ else if(i.type==='area'){c.strokeStyle=col;c.lineWidth=lw;c.fillStyle='rgba(29,158,117,0.15)';const x=Math.min(i.x1,i.x2),y=Math.min(i.y1,i.y2),w=Math.abs(i.x2-i.x1),h=Math.abs(i.y2-i.y1);c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);labelBox(c,x+w/2,y+h/2,itemText(i,aw),fs,'#085041',aw?'rgba(255,238,200,0.95)':null)}
+ else if(i.type==='angle'){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(i.ax,i.ay);c.lineTo(i.bx,i.by);if(i.cx!=null)c.lineTo(i.cx,i.cy);c.stroke();if(i.cx!=null){const{a1,a2}=angleOf(i);let s=a1,e=a2,dd=e-s;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;const r=fs*2;c.beginPath();c.arc(i.bx,i.by,r,s,s+dd,dd<0);c.stroke();const m=s+dd/2;labelBox(c,i.bx+Math.cos(m)*r*1.9,i.by+Math.sin(m)*r*1.9,itemText(i),fs,'#0C447C')}}
+ if(ui&&S.sel===i.id){for(const[hx,hy]of handles(i)){c.beginPath();c.arc(hx,hy,hr(),0,7);c.fillStyle='rgba(255,255,255,0.5)';c.fill();c.lineWidth=lw*0.7;c.strokeStyle='#0f1411';c.stroke()}}}
+function handles(i){if(i.type==='line')return[[i.x1,i.y1],[i.x2,i.y2]];if(i.type==='area')return[[i.x1,i.y1],[i.x2,i.y1],[i.x2,i.y2],[i.x1,i.y2]];if(i.type==='angle')return[[i.ax,i.ay],[i.bx,i.by],[i.cx,i.cy]].filter(p=>p[0]!=null);return[]}
+const hr=()=>13*S.dpr/S.k;
+function draw(){if(!S.img)return;cx.setTransform(S.k,0,0,S.k,0,0);cx.clearRect(0,0,S.img.width,S.img.height);cx.drawImage(S.img,0,0);for(const i of S.photo.items)drawItem(cx,i,S.img.width,true);if(S.draft)drawItem(cx,S.draft,S.img.width,false)}
+function renderFull(){const c=document.createElement('canvas');c.width=S.img.width;c.height=S.img.height;const g=c.getContext('2d');g.drawImage(S.img,0,0);const a=S.await;S.await=null;for(const i of S.photo.items)drawItem(g,i,S.img.width,false);S.await=a;return c}
+
+/* Werkzeuge */
+const HINT={select:'Tippe eine Linie an, um sie zu ändern, zu verschieben oder neu zu messen.',line:'Ziehe eine Linie über die Strecke, die du misst. Danach am GLM messen.',angle:'Tippe 3 Punkte: Anfang, Scheitelpunkt (Ecke), Ende.',area:'Ziehe ein Rechteck. Dann zuerst die Breite, danach die Höhe am GLM messen.',window:'Ziehe ein Rechteck über die Außenkante des Fensters. Es entstehen 4 Maßlinien, die du der Reihe nach misst.'};
+function setMode(m){S.mode=m;S.draft=null;document.querySelectorAll('.tools [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));updHint();draw()}
+function updHint(){const h=$('#hint');let t=HINT[S.mode];if(S.await){const i=S.photo.items.find(x=>x.id===S.await.id);if(i)t=i.type==='area'?(S.await.f==='w'?'Jetzt am GLM die BREITE messen.':'Jetzt am GLM die HÖHE messen.'):(i.label?'Jetzt am GLM messen: '+i.label+'.':'Jetzt am GLM messen. Der Wert landet an der markierten Linie.');if(S.queue&&S.queue.length)t+=' Danach noch '+S.queue.length+' weitere.';if(!BT.ch)t+=' (GLM ist noch nicht verbunden, oben auf "GLM verbinden" tippen.)'}h.textContent=t;h.classList.toggle('idle',S.mode==='select'&&!S.await)}
+document.querySelectorAll('.tools [data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*S.dpr/S.k,y:(e.clientY-r.top)*S.dpr/S.k}}
+function dSeg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
+function hit(p){const R=hr()*1.6;const sel=S.photo.items.find(i=>i.id===S.sel);if(sel){const hs=handles(sel);for(let n=0;n<hs.length;n++)if(Math.hypot(p.x-hs[n][0],p.y-hs[n][1])<R)return{i:sel,h:n}}for(const i of [...S.photo.items].reverse()){if(i.type==='line'&&dSeg(p,{x:i.x1,y:i.y1},{x:i.x2,y:i.y2})<R)return{i};if(i.type==='angle'&&(dSeg(p,{x:i.ax,y:i.ay},{x:i.bx,y:i.by})<R||dSeg(p,{x:i.bx,y:i.by},{x:i.cx,y:i.cy})<R))return{i};if(i.type==='area'){const x=Math.min(i.x1,i.x2),y=Math.min(i.y1,i.y2),w=Math.abs(i.x2-i.x1),h=Math.abs(i.y2-i.y1);if(p.x>x&&p.x<x+w&&p.y>y&&p.y<y+h)return{i}}}return null}
+function moveHandle(i,n,p){if(i.type==='line'){if(n===0){i.x1=p.x;i.y1=p.y}else{i.x2=p.x;i.y2=p.y}}else if(i.type==='area'){if(n===0){i.x1=p.x;i.y1=p.y}else if(n===1){i.x2=p.x;i.y1=p.y}else if(n===2){i.x2=p.x;i.y2=p.y}else{i.x1=p.x;i.y2=p.y}}else if(i.type==='angle'){const k=['a','b','c'][n];i[k+'x']=p.x;i[k+'y']=p.y}}
+/* Lupe */
+const LUPE_CSS=150,FEIN=0.5;
+function lupe(e,p){const L=$('#lupe'),dpr=S.dpr;if(L.width!==LUPE_CSS*dpr||L.height!==LUPE_CSS*dpr){L.width=LUPE_CSS*dpr;L.height=LUPE_CSS*dpr}L.style.display='block';
+ const gap=70,vw=window.innerWidth;let lx=e.clientX-LUPE_CSS/2,ly=e.clientY-LUPE_CSS-gap;
+ if(ly<4){ly=Math.max(4,e.clientY-LUPE_CSS/2);lx=e.clientX>vw/2?e.clientX-LUPE_CSS-gap:e.clientX+gap}
+ lx=Math.max(4,Math.min(vw-LUPE_CSS-10,lx));L.style.left=lx+'px';L.style.top=ly+'px';
+ const z=4*S.k/dpr,g=L.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,L.width,L.height);
+ g.setTransform(z*dpr,0,0,z*dpr,(LUPE_CSS/2-p.x*z)*dpr,(LUPE_CSS/2-p.y*z)*dpr);g.drawImage(S.img,0,0);S.lz=z;const a=S.await;S.await=null;for(const i of S.photo.items)drawItem(g,i,S.img.width,false);if(S.draft)drawItem(g,S.draft,S.img.width,false);S.await=a;S.lz=0;
+ g.setTransform(dpr,0,0,dpr,0,0);const m=LUPE_CSS/2;g.strokeStyle='rgba(255,255,255,0.9)';g.lineWidth=3;g.beginPath();g.moveTo(m-22,m);g.lineTo(m-5,m);g.moveTo(m+5,m);g.lineTo(m+22,m);g.moveTo(m,m-22);g.lineTo(m,m-5);g.moveTo(m,m+5);g.lineTo(m,m+22);g.stroke();g.strokeStyle='#E24B4A';g.lineWidth=1.2;g.stroke();g.beginPath();g.arc(m,m,1.6,0,7);g.fillStyle='#E24B4A';g.fill()}
+function hideLupe(){$('#lupe').style.display='none'}
+function clampP(p){return{x:Math.max(0,Math.min(S.img.width,p.x)),y:Math.max(0,Math.min(S.img.height,p.y))}}
+function makeWindow(d){const W=S.img.width,H=S.img.height,{fs}=sizes(W);const x=Math.min(d.x1,d.x2),y=Math.min(d.y1,d.y2),w=Math.abs(d.x2-d.x1),h=Math.abs(d.y2-d.y1);const off=fs*1.4,ins=Math.min(w,h)*0.14;const cy=v=>Math.max(fs,Math.min(H-fs,v)),cxx=v=>Math.max(fs,Math.min(W-fs,v));
+ const L=(x1,y1,x2,y2,label)=>({type:'line',id:uid(),x1,y1,x2,y2,value:null,label});
+ const ls=[L(x,cy(y-off),x+w,cy(y-off),'Außen Breite'),L(cxx(x+w+off),y,cxx(x+w+off),y+h,'Außen Höhe'),L(x+ins,y+h-ins,x+w-ins,y+h-ins,'Innen Breite'),L(x+ins,y+ins,x+ins,y+h-ins,'Innen Höhe')];
+ S.photo.items.push(...ls);S.sel=ls[0].id;S.await={id:ls[0].id,f:'v'};S.queue=ls.slice(1).map(l=>l.id)}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=clampP(pt(e));
+ if(S.mode==='select'){const h=hit(p);if(h){S.sel=h.i.id;const hp=h.h!=null?handles(h.i)[h.h]:null;S.drag={i:h.i,h:h.h,p0:p,hp:hp?{x:hp[0],y:hp[1]}:null,o:JSON.parse(JSON.stringify(h.i)),moved:false};if(hp)lupe(e,{x:hp[0],y:hp[1]})}else{S.sel=null}renderPanel();draw()}
+ else if(S.mode==='line'){S.draft={type:'line',id:uid(),x1:p.x,y1:p.y,x2:p.x,y2:p.y,value:null,label:''};lupe(e,p)}
+ else if(S.mode==='area'){S.draft={type:'area',id:uid(),x1:p.x,y1:p.y,x2:p.x,y2:p.y,w:null,h:null,label:''};lupe(e,p)}
+ else if(S.mode==='window'){S.draft={type:'wdraft',id:uid(),x1:p.x,y1:p.y,x2:p.x,y2:p.y};lupe(e,p)}
+ else if(S.mode==='angle'){if(!S.draft)S.draft={type:'angle',id:uid(),ax:p.x,ay:p.y,bx:p.x,by:p.y,cx:null,cy:null,label:'',step:0};else if(S.draft.step===1){S.draft.bx=p.x;S.draft.by=p.y}else{S.draft.cx=p.x;S.draft.cy=p.y}draw();lupe(e,p)}});
+cv.addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType!=='touch')return;const p=clampP(pt(e));
+ if(S.mode==='select'&&S.drag){const d=S.drag;if(Math.hypot(p.x-d.p0.x,p.y-d.p0.y)>hr()*0.4)d.moved=true;if(!d.moved)return;if(d.h!=null){const np=clampP({x:d.hp.x+(p.x-d.p0.x)*FEIN,y:d.hp.y+(p.y-d.p0.y)*FEIN});moveHandle(d.i,d.h,np);draw();lupe(e,np)}else{const dx=p.x-d.p0.x,dy=p.y-d.p0.y,o=d.o,i=d.i;for(const k of['x1','x2','ax','bx','cx'])if(o[k]!=null)i[k]=o[k]+dx;for(const k of['y1','y2','ay','by','cy'])if(o[k]!=null)i[k]=o[k]+dy;draw()}}
+ else if((S.mode==='line'||S.mode==='area'||S.mode==='window')&&S.draft){S.draft.x2=p.x;S.draft.y2=p.y;draw();lupe(e,p)}
+ else if(S.mode==='angle'&&S.draft){const d=S.draft;if(d.step===0){d.ax=p.x;d.ay=p.y;d.bx=p.x;d.by=p.y}else if(d.step===1){d.bx=p.x;d.by=p.y}else{d.cx=p.x;d.cy=p.y}draw();lupe(e,p)}});
+function ptrEnd(e){hideLupe();
+ if(S.mode==='select'&&S.drag){if(S.drag.moved)savePhoto();S.drag=null;draw();return}
+ if(S.mode==='angle'&&S.draft){S.draft.step++;if(S.draft.step>=3){const d=S.draft;delete d.step;S.photo.items.push(d);S.draft=null;S.sel=d.id;savePhoto();setMode('select');renderPanel()}draw();return}
+ if((S.mode==='line'||S.mode==='area'||S.mode==='window')&&S.draft){const d=S.draft;S.draft=null;const L=Math.hypot(d.x2-d.x1,d.y2-d.y1);if(L*S.k/S.dpr<20){draw();return}
+  if(d.type==='wdraft'){makeWindow(d)}else{S.photo.items.push(d);S.sel=d.id;S.await={id:d.id,f:d.type==='area'?'w':'v'};S.queue=[]}
+  savePhoto();setMode('select');renderPanel();if(!BT.ch)toast('Linien gesetzt. Zum Messen erst den GLM verbinden.')}}
+cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
+
+function renderPanel(){const p=$('#panel');const i=S.photo&&S.photo.items.find(x=>x.id===S.sel);updHint();if(!i){p.style.display='none';return}p.style.display='block';
+ const name={line:'Maßlinie',area:'Fläche',angle:'Winkel'}[i.type];let h=`<div class="row"><b class="grow">${name}</b><span class="big">${esc(itemText(i,S.await&&S.await.id===i.id?S.await.f:null).replace(/^.*?: /,''))}</span></div><label for="pl">Bezeichnung (zum Beispiel Tür Höhe)</label><input type="text" id="pl" value="${esc(i.label)}">`;
+ if(i.type==='line')h+=`<label for="pv">Wert in Metern (von Hand ändern)</label><input type="text" inputmode="decimal" id="pv" value="${i.value==null?'':String(i.value).replace('.',',')}">`;
+ if(i.type==='area')h+=`<div class="row"><div class="grow"><label for="pw">Breite in m</label><input type="text" inputmode="decimal" id="pw" value="${i.w==null?'':String(i.w).replace('.',',')}"></div><div class="grow"><label for="ph">Höhe in m</label><input type="text" inputmode="decimal" id="ph" value="${i.h==null?'':String(i.h).replace('.',',')}"></div></div>`;
+ h+=`<div class="row" style="margin-top:12px">${i.type!=='angle'?'<button class="pri grow" id="pm">Neu messen</button>':''}<button class="grow danger" id="pd">Löschen</button></div>`;p.innerHTML=h;
+ $('#pl').onchange=e=>{i.label=e.target.value.trim();savePhoto();draw()};
+ if($('#pv'))$('#pv').onchange=e=>{i.value=parseNum(e.target.value);if(S.await&&S.await.id===i.id)S.await=null;savePhoto();draw();renderPanel()};
+ if($('#pw'))$('#pw').onchange=e=>{i.w=parseNum(e.target.value);savePhoto();draw();renderPanel()};
+ if($('#ph'))$('#ph').onchange=e=>{i.h=parseNum(e.target.value);savePhoto();draw();renderPanel()};
+ if($('#pm'))$('#pm').onclick=()=>{S.queue=[];S.await={id:i.id,f:i.type==='area'?'w':'v'};renderPanel();draw();if(!BT.ch)toast('GLM ist noch nicht verbunden')};
+ $('#pd').onclick=()=>delSel()}
+function delSel(){if(!S.sel){toast('Erst eine Linie antippen, dann Löschen');setMode('select');return}S.photo.items=S.photo.items.filter(x=>x.id!==S.sel);if(S.await&&S.await.id===S.sel){S.await=null;if(S.queue.length){const nx=S.queue.shift();S.await={id:nx,f:'v'}}}S.queue=S.queue.filter(x=>x!==S.sel);S.sel=S.await?S.await.id:null;savePhoto();draw();renderPanel()}
+
+$('#delBtn').onclick=()=>delSel();$('#undoBtn').onclick=()=>undo();
+$('#saveImg').onclick=async()=>{busy('Bild wird erstellt','Maße in das Foto einzeichnen',0.4);await tick();const c=renderFull();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));busy(false);await shareFile(b,fname(S.project.name+' '+S.photo.name)+'.jpg','image/jpeg')};
+$('#renPhoto').onclick=()=>ask('Foto umbenennen',S.photo.name,async v=>{if(!v)return;S.photo.name=v;await savePhoto();$('#title').textContent=v});
+$('#delPhoto').onclick=()=>confirmBox('Foto löschen?','Das Foto mit allen Maßen wird gelöscht.',async()=>{await DB.del('photos',S.photo.id);await DB.del('blobs',S.photo.id);await touch();openProject(S.project.id)});
+const fname=s=>s.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()||'Messfoto';
+async function shareFile(blob,name,type){if(APP){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});APP.teilen(b64,name,type);return}const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Gespeichert: '+name)}
+
+/* Tastenkürzel (Rechner) */
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(S.view!=='photo')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='z'){undo();return}const k=e.key.toLowerCase();if(k==='a')setMode('select');else if(k==='l')setMode('line');else if(k==='w')setMode('angle');else if(k==='f')setMode('area');else if(k==='r')setMode('window');else if(k==='e')$('#saveImg').click();else if(k==='m'&&S.sel)$('#pm')&&$('#pm').click();else if(e.key==='Delete'||e.key==='Backspace')delSel();else if(e.key==='Escape'){S.queue=[];S.draft=null;S.sel=null;S.await=null;setMode('select');renderPanel()}});
+
+/* ---------- Messliste ---------- */
+$('#listBtn').onclick=openList;
+async function rows(){const out=[];const ph=(await DB.byProj(S.project.id)).sort((a,b)=>a.created-b.created);for(const p of ph)for(const i of p.items){if(i.type==='line')out.push({label:i.label||'Maßlinie',src:p.name,val:fm(i.value),num:i.value});else if(i.type==='area'){out.push({label:(i.label||'Fläche')+' Breite',src:p.name,val:fm(i.w),num:i.w});out.push({label:(i.label||'Fläche')+' Höhe',src:p.name,val:fm(i.h),num:i.h});if(i.w!=null&&i.h!=null)out.push({label:(i.label||'Fläche'),src:p.name,val:fa(i.w*i.h),num:i.w*i.h,unit:'m²'})}else if(i.type==='angle')out.push({label:i.label||'Winkel',src:p.name,val:itemText({...i,label:''}),num:angleOf(i).d,unit:'Grad'})}for(const en of S.project.entries)out.push({label:en.label||'Messung',src:'Einzelwert',val:fm(en.value),num:en.value,entry:en});return out}
+async function openList(){show('list');$('#title').textContent='Messliste: '+S.project.name;const tb=$('#ltb');tb.innerHTML='';const rs=await rows();if(!rs.length)tb.innerHTML='<tr><td colspan="3" class="sub">Noch keine Werte. Jetzt am GLM messen.</td></tr>';for(const r of rs){const tr=document.createElement('tr');tr.innerHTML=`<td>${esc(r.label)}<br><span class="sub">${esc(r.src)}</span></td><td class="v">${esc(r.val)}</td><td style="width:1%;white-space:nowrap"></td>`;if(r.entry){const b1=document.createElement('button');b1.className='icon';b1.textContent='✎';b1.setAttribute('aria-label','Bezeichnung ändern');b1.onclick=()=>ask('Bezeichnung',r.entry.label,async v=>{r.entry.label=v;await touch();openList()});const b2=document.createElement('button');b2.className='icon danger';b2.textContent='✕';b2.setAttribute('aria-label','Löschen');b2.onclick=async()=>{S.project.entries=S.project.entries.filter(x=>x!==r.entry);await touch();openList()};tr.lastElementChild.append(b1,b2)}tb.appendChild(tr)}}
+$('#manBtn').onclick=()=>ask('Wert in Metern',"",async v=>{const n=parseNum(v);if(n==null){toast('Kein gültiger Wert');return}await addEntry(n)});
+async function addEntry(v){const en={id:uid(),value:v,label:'Messung '+(S.project.entries.length+1),time:Date.now()};S.project.entries.push(en);await touch();if(S.view==='list')openList();return en}
+$('#csvBtn').onclick=async()=>{const rs=await rows();const n2=v=>v==null?'':String(Math.round(v*1000)/1000).replace('.',',');let s='Bezeichnung;Herkunft;Wert;Einheit\r\n';for(const r of rs)s+=[r.label,r.src,n2(r.num),r.unit||'m'].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')+'\r\n';await shareFile(new Blob(['\ufeff'+s],{type:'text/csv'}),fname('Messliste '+S.project.name)+'.csv','text/csv')};
+
+/* ---------- PDF ---------- */
+$('#pdfBtn').onclick=async()=>{const ph=(await DB.byProj(S.project.id)).sort((a,b)=>a.created-b.created);const rs=await rows();if(!ph.length&&!rs.length){toast('Noch nichts zum Exportieren');return}
+ try{const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});doc.setProperties({title:'Aufmaß '+S.project.name,subject:'Aufmaß mit Fotos',author:AUTHOR,creator:AUTHOR,keywords:'Aufmaß, MMC-Werbung'});
+ const date=new Date().toLocaleDateString('de-DE');const foot=()=>{doc.setFontSize(8);doc.setTextColor(110);doc.text('MMC-Werbung, Mark Müller-Chytry, Van-der-Giese-Str. 35-39, 52349 Düren',12,290);doc.text('Seite '+doc.getNumberOfPages(),198,290,{align:'right'});doc.setTextColor(0)};
+ const total=ph.length+1;let first=true;
+ for(let n=0;n<ph.length;n++){busy('PDF wird erstellt',`Foto ${n+1} von ${ph.length}: ${ph[n].name}`,n/total);await tick();const p=ph[n];const b=await DB.get('blobs',p.id);const keep={photo:S.photo,img:S.img,await:S.await};S.photo=p;S.img=await createImageBitmap(b);S.await=null;const c=renderFull();const url=c.toDataURL('image/jpeg',0.82);S.photo=keep.photo;S.img=keep.img;S.await=keep.await;
+  if(!first)doc.addPage();first=false;doc.setFontSize(16);doc.text('Aufmaß: '+S.project.name,12,16);doc.setFontSize(10);doc.setTextColor(90);doc.text(p.name+'   '+date,12,23);doc.setTextColor(0);
+  const mw=186,mh=150;let w=mw,h=w*c.height/c.width;if(h>mh){h=mh;w=h*c.width/c.height}doc.addImage(url,'JPEG',12+(mw-w)/2,28,w,h);let y=28+h+8;doc.setFontSize(10);
+  for(const i of p.items){const t=i.type==='line'?[(i.label||'Maßlinie'),fm(i.value)]:i.type==='area'?[(i.label||'Fläche'),itemText({...i,label:''})]:[(i.label||'Winkel'),itemText({...i,label:''})];if(y>282){foot();doc.addPage();y=16}doc.text(t[0],14,y);doc.text(t[1],196,y,{align:'right'});doc.setDrawColor(220);doc.line(12,y+2,198,y+2);y+=7}foot()}
+ busy('PDF wird erstellt','Messliste wird angehängt',ph.length/total);await tick();
+ if(rs.length){if(!first)doc.addPage();first=false;doc.setFontSize(16);doc.text('Messliste: '+S.project.name,12,16);doc.setFontSize(10);let y=26;doc.setFont(undefined,'bold');doc.text('Bezeichnung',14,y);doc.text('Herkunft',110,y);doc.text('Wert',196,y,{align:'right'});doc.setFont(undefined,'normal');y+=7;for(const r of rs){if(y>282){foot();doc.addPage();y=16}doc.text(String(r.label).slice(0,50),14,y);doc.text(String(r.src).slice(0,30),110,y);doc.text(r.val,196,y,{align:'right'});doc.setDrawColor(220);doc.line(12,y+2,198,y+2);y+=7}foot()}
+ busy('PDF wird erstellt','Datei wird gespeichert',0.97);await tick();
+ const buf=new Uint8Array(doc.output('arraybuffer'));fixProducer(buf);busy(false);await shareFile(new Blob([buf],{type:'application/pdf'}),fname('Aufmass '+S.project.name)+'.pdf','application/pdf')}catch(err){busy(false);toast('PDF fehlgeschlagen: '+err.message,5000)}};
+function fixProducer(u){const key=[...'/Producer ('].map(c=>c.charCodeAt(0));outer:for(let i=0;i<u.length-key.length;i++){for(let j=0;j<key.length;j++)if(u[i+j]!==key[j])continue outer;let s=i+key.length,e=s;while(e<u.length&&u[e]!==41)e++;const rep='MMC-Werbung'.padEnd(e-s,' ').slice(0,e-s);for(let n=0;n<rep.length;n++)u[s+n]=rep.charCodeAt(n);return}}
+
+/* ---------- Bluetooth GLM ---------- */
+const BT={dev:null,ch:null,last:'',lastVal:null,tries:0};
+function btState(s,t){const b=$('#bt');b.className=s;b.textContent=t}
+$('#bt').onclick=()=>{if(BT.ch){toast('GLM ist verbunden. Einfach messen.');return}connect()};
+async function connect(){if(APP){btState('wait','Suche GLM ...');APP.verbinden();return}
+ if(!navigator.bluetooth){sheet(`<h3 style="margin-top:0">Bluetooth nicht verfügbar</h3><p>Die Verbindung zum GLM funktioniert nur in <b>Chrome unter Android</b> (oder Chrome bzw. Edge am Rechner) und nur über https.</p><p>Bitte die Seite in Chrome öffnen und Bluetooth am Handy einschalten.</p><button class="pri" style="width:100%" onclick="closeSheet()">Verstanden</button>`);return}
+ try{btState('wait','Suche GLM ...');if(!BT.dev){BT.dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'GLM'},{namePrefix:'Bosch'},{services:[SVC]}],optionalServices:[SVC]});BT.dev.addEventListener('gattserverdisconnected',onDisc)}await gattConnect()}catch(e){btState('','GLM verbinden');if(e.name!=='NotFoundError')toast('Verbindung fehlgeschlagen: '+e.message,5000)}}
+async function gattConnect(){btState('wait','Verbinde ...');const srv=await BT.dev.gatt.connect();const sv=await srv.getPrimaryService(SVC);const ch=await sv.getCharacteristic(CHR);ch.addEventListener('characteristicvaluechanged',onData);await ch.startNotifications();await ch.writeValue(new Uint8Array([0xC0,0x55,0x02,0x01,0x00,0x1A]));BT.ch=ch;BT.tries=0;btState('ok',(BT.dev.name||'GLM')+' verbunden');toast('GLM verbunden. Jetzt einfach am Gerät messen.');updHint()}
+async function onDisc(){BT.ch=null;btState('wait','Verbindung weg ...');updHint();if(BT.tries<5){BT.tries++;await new Promise(r=>setTimeout(r,1500*BT.tries));try{await gattConnect();return}catch(e){}if(BT.tries<5)return onDisc()}btState('','GLM verbinden');toast('Verbindung zum GLM getrennt. Zum Neuverbinden oben tippen.',4000)}
+window.glmStatus=(z,t)=>{if(z==='ok'){BT.ch=true;BT.dev={name:t.replace(/ verbunden$/,'')};btState('ok',t);toast('GLM verbunden. Jetzt einfach am Gerät messen.')}else{BT.ch=null;btState(z==='wait'?'wait':'',t)}updHint()};
+window.glmDaten=hex=>{const u=new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16)));onData({target:{value:new DataView(u.buffer)}})};
+function onData(e){const dv=e.target.value;const u=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);BT.last=[...u].map(b=>b.toString(16).padStart(2,'0')).join(' ');if(u.length>=11&&u[0]===0xC0&&u[1]===0x55&&u[2]===0x10&&u[3]===0x06){const v=dv.getFloat32(7,true);if(isFinite(v)&&v>0&&v<300)onMeasure(Math.round(v*10000)/10000)}}
+async function onMeasure(v){BT.lastVal=v;if(navigator.vibrate)navigator.vibrate(60);
+ if(S.view==='photo'){let i=null,f=null;if(S.await){i=S.photo.items.find(x=>x.id===S.await.id);f=S.await.f}else if(S.sel){i=S.photo.items.find(x=>x.id===S.sel);if(i&&i.type==='line')f='v';else if(i&&i.type==='area')f=i.w==null?'w':'h';else i=null}
+  if(i){if(f==='v'){i.value=v;S.await=null;if(S.queue.length){const nx=S.queue.shift();S.await={id:nx,f:'v'};S.sel=nx}}else if(f==='w'){i.w=v;S.await={id:i.id,f:'h'}}else if(f==='h'){i.h=v;S.await=null}await savePhoto();draw();renderPanel();toast(fm(v)+' übernommen');return}}
+ if(S.project){const en=await addEntry(v);toast(fm(v)+' in die Messliste ('+en.label+')')}else toast('Gemessen: '+fm(v)+'. Öffne ein Projekt, um Werte zu speichern.',4000)}
+
+/* ---------- Einstellungen ---------- */
+$('#gear').onclick=()=>{sheet(`<h3 style="margin-top:0">MMC Messfoto</h3><p class="sub">Version ${VERSION}</p>
+<p><b>Gerät:</b> ${BT.ch?esc(BT.dev.name||'GLM')+' verbunden':'nicht verbunden'}<br><b>Letzter Wert:</b> ${BT.lastVal==null?'noch keiner':fm(BT.lastVal)}</p>
+<p class="sub">Letzte Rohdaten vom GLM (für die Fehlersuche):<br><code>${esc(BT.last||'noch keine')}</code></p>
+<div class="row"><button class="grow" id="tv">Testwert senden</button>${BT.ch?'<button class="grow danger" id="dc">GLM trennen</button>':''}</div>${APP?'<div class="row" style="margin-top:8px"><button class="grow" id="ng">Anderen GLM wählen</button></div><p class="sub">Android-App, Version '+esc(APP.version())+'</p>':''}
+<p class="sub">"Testwert senden" tut so, als hätte der GLM gemessen. Damit kannst du die App auch ohne Gerät ausprobieren.</p>
+<p class="sub">Tastenkürzel am Rechner: A Auswahl, L Maßlinie, R Fenster, W Winkel, F Fläche, M neu messen, E Bild speichern, Entf löschen, Z zurück, Esc abbrechen.</p>
+<button class="pri" style="width:100%" id="cl">Schließen</button>`);
+ $('#cl').onclick=closeSheet;if($('#ng'))$('#ng').onclick=()=>{closeSheet();btState('wait','Suche GLM ...');APP.neuesGeraet()};$('#tv').onclick=()=>{closeSheet();onMeasure(Math.round((0.5+Math.random()*3)*1000)/1000)};if($('#dc'))$('#dc').onclick=()=>{if(APP){APP.trennen();BT.ch=null;BT.dev=null;closeSheet();return}BT.tries=99;BT.dev.gatt.disconnect();BT.ch=null;BT.dev=null;btState('','GLM verbinden');closeSheet()}};
+
+/* ---------- Start ---------- */
+window.appZurueck=()=>{if($('#sheet').style.display!=='none'&&$('#sheet').style.display!==''){closeSheet();return true}if(S.view!=='projects'){$('#back').click();return true}return false};
+(async()=>{await openDB();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();if(!APP&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});showProjects()})();
+</script>
+</body>
+</html>

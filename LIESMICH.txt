@@ -1,0 +1,147 @@
+MMC MESSFOTO, ANDROID-APP (APK) UND WEB-APP
+MMC-Werbung, Mark Müller-Chytry
+Web-App Version 1.3.0, Android-App Version 1.0.0, Stand 28.12.2026
+
+ANDROID-APP (NEU)
+-----------------
+Die Android-App zeigt dieselbe Oberfläche wie die Web-App und verbindet sich
+selbst per Bluetooth mit dem Bosch GLM 50 C. Kein Chrome, kein Webserver nötig.
+
+Installieren (einmalig):
+1. Die Datei MMC_Messfoto.apk aufs Handy laden (aus dem Chat oder vom XPS).
+2. Antippen. Fragt Android nach "Unbekannte Apps installieren", für Chrome
+   bzw. die Dateien-App erlauben und zurück, dann "Installieren".
+3. Die App "MMC Messfoto" mit dem grünen Symbol öffnen.
+
+GLM verbinden:
+1. Am GLM Bluetooth einschalten. Die Bosch-App MeasureOn schließen.
+2. In der App oben auf "GLM verbinden" tippen.
+3. Beim ersten Mal fragt Android nach "Geräte in der Nähe": Erlauben.
+4. Den GLM in der Liste antippen. Ab dann merkt sich die App das Gerät und
+   verbindet sich beim nächsten Mal direkt.
+5. Anderen GLM nehmen: Zahnrad, "Anderen GLM wählen".
+
+Speichern und Teilen:
+- Bilder landen in der Galerie im Ordner "MMC Messfoto", PDF und Tabelle in
+  Downloads/MMC Messfoto. Danach öffnet sich "Teilen mit" (WhatsApp, Mail).
+
+Wichtig:
+- Projekte und Fotos liegen in der App. Wer die App deinstalliert oder
+  "Daten löschen" tippt, verliert sie. Wichtige Aufmaße als PDF sichern.
+- Die Projekte der Web-App in Chrome und der Android-App sind getrennt.
+
+Update der Android-App:
+- Code liegt auf GitHub: 1979mark/mmc-messfoto. Bei jeder Änderung baut
+  GitHub die APK neu (Zweig "android-app", Datei MMC_Messfoto.apk).
+- Neue APK einfach über die alte installieren, die Daten bleiben erhalten.
+
+Dateien im Projektordner:
+- Programm\               die Web-App (für mmc-werbung.de/messfoto)
+- Android\MMC_Messfoto.apk die Android-App
+
+============================================================================
+BISHERIGE ANLEITUNG ZUR WEB-APP
+============================================================================
+
+MMC MESSFOTO, Version 1.2.0  (Stand 21.12.2026)
+================================================
+Fotos bemaßen mit dem Bosch GLM 50 C per Bluetooth. Läuft als Web-App
+in Chrome auf dem Android-Handy, ohne Play Store.
+
+WAS LIEGT WO
+------------
+C:\KI-Projekte\49_MMC Messfoto (Fotos bemaßen mit Bosch GLM)\
+  LIESMICH.txt            diese Anleitung
+  Programm\               genau diese 7 Dateien kommen auf den Webserver:
+     index.html, manifest.webmanifest, sw.js, jspdf.umd.min.js,
+     icon-192.png, icon-512.png, icon.svg
+
+1. HOCHLADEN AUF MMC-WERBUNG.DE (einmalig)
+-------------------------------------------
+1. FileZilla öffnen (oder das Datei-Werkzeug im All-Inkl KAS).
+2. Mit dem FTP-Zugang von mmc-werbung.de verbinden.
+3. Im Hauptordner der Webseite (da, wo wp-config.php liegt) einen neuen
+   Ordner "messfoto" anlegen.
+4. Alle 7 Dateien aus dem Ordner "Programm" in diesen Ordner ziehen.
+5. Am Rechner testen: https://mmc-werbung.de/messfoto/  aufrufen.
+
+2. AUFS HANDY (einmalig)
+------------------------
+1. Am Android-Handy Chrome öffnen, https://mmc-werbung.de/messfoto/ aufrufen.
+2. Oben rechts auf die drei Punkte tippen, dann "Zum Startbildschirm
+   hinzufügen" (oder "App installieren").
+3. Ab jetzt startet "Messfoto" über das grüne Symbol wie eine normale App.
+
+3. GLM VERBINDEN
+----------------
+1. Am Handy Bluetooth und Standort einschalten.
+2. Am GLM 50 C Bluetooth einschalten (Bluetooth-Taste, das Symbol
+   erscheint im Display).
+3. Die Bosch-App MeasureOn muss geschlossen sein, sonst ist der GLM belegt.
+4. In Messfoto oben auf "GLM verbinden" tippen, den GLM in der Liste
+   auswählen, "Koppeln" tippen.
+5. Der Knopf wird grün: "GLM ... verbunden".
+
+4. ARBEITEN
+-----------
+- Projekt anlegen (zum Beispiel "Busch, Garage"), Foto aufnehmen.
+- Maßlinie: Linie über die Strecke ziehen, dann am GLM messen. Der Wert
+  springt automatisch an die Linie.
+- Fenster: Rechteck über die Außenkante des Fensters ziehen. Es
+  entstehen 4 Maßlinien: Außen Breite, Außen Höhe, Innen Breite,
+  Innen Höhe. Dann der Reihe nach am GLM messen, die App springt nach
+  jedem Wert automatisch zur nächsten Linie. Die Linien lassen sich
+  danach einzeln an die richtigen Kanten schieben.
+- Lupe: Beim Ziehen einer Linie und beim Verschieben eines Punktes
+  erscheint immer über dem Finger eine Lupe (4-fach) mit Fadenkreuz.
+  Ganz oben am Bildschirm rückt sie neben den Finger. Punkte bewegen sich beim
+  Verschieben nur halb so schnell wie der Finger (Feinsteuerung) und
+  springen nicht unter den Finger.
+- Fläche: Rechteck ziehen, am GLM erst Breite, dann Höhe messen.
+  Die Fläche in m² wird ausgerechnet.
+- Winkel: 3 Punkte tippen (Anfang, Ecke, Ende). Der Winkel wird aus
+  dem Foto berechnet, also nur ein Anhaltswert.
+- Löschen: Linie antippen, dann den roten Knopf "Löschen" (oder Taste Entf).
+- Zurück: nimmt den letzten Schritt zurück, auch ein versehentliches
+  Löschen oder Verschieben (bis zu 50 Schritte, Taste Z).
+- Auswahl: Linie antippen zum Verschieben, Umbenennen, Neu messen, Löschen.
+  Werte lassen sich auch von Hand eintippen.
+- Wird gemessen, ohne dass eine Linie wartet, landet der Wert in der
+  Messliste des Projekts.
+- Export: "Bild" speichert das bemaßte Foto, "PDF exportieren" macht ein
+  Aufmaß mit allen Fotos und der Messliste, "Als Tabelle (CSV)" öffnet
+  sich in Excel.
+- Ohne GLM ausprobieren: Zahnrad oben rechts, "Testwert senden".
+
+WICHTIG
+-------
+- Fotos und Maße liegen nur auf dem Handy (im Chrome-Speicher).
+  Nicht "Websitedaten löschen" für mmc-werbung.de, sonst ist alles weg.
+  Wichtige Aufmaße immer als PDF exportieren.
+- Bluetooth geht nur in Chrome (Android oder Rechner), nicht auf dem iPhone.
+
+WAS TUN BEI PROBLEMEN
+---------------------
+- GLM taucht nicht in der Liste auf: Bluetooth am GLM aus und wieder an,
+  MeasureOn schließen, Standort am Handy einschalten.
+- Verbunden, aber es kommen keine Werte: Zahnrad antippen, einmal messen,
+  dann die Zeile "Letzte Rohdaten vom GLM" abfotografieren und an Claude
+  schicken. Daran sehe ich, was der GLM sendet.
+- Neue Version kommt nicht an: App einmal komplett schließen und neu
+  öffnen. Die Versionsnummer steht unter dem Zahnrad.
+
+NEU IN 1.2.0
+------------
+Lupe sitzt immer über dem Finger, Knöpfe Löschen und Zurück.
+
+NEU IN 1.1.0
+------------
+Fenster-Knopf mit 4 Maßlinien, Lupe mit Feinsteuerung, Maßtexte laufen
+entlang der Linie (senkrechte Maße senkrecht).
+
+UPDATE EINSPIELEN
+-----------------
+Für 1.2.0 nur diese 2 Dateien aus "Programm" über die alten im Ordner
+"messfoto" auf dem Webserver kopieren: index.html und sw.js.
+Danach die App am Handy einmal ganz schließen und neu öffnen. Unter dem
+Zahnrad muss Version 1.2.0 stehen.

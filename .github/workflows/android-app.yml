@@ -1,0 +1,52 @@
+name: Messfoto Android-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "web/**", ".github/workflows/android-app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: App bauen
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle -p android assembleRelease --no-daemon 2>&1 | tee /tmp/bau.log
+      - name: Fehlerprotokoll auf den Zweig android-app-fehler legen
+        if: failure()
+        run: |
+          mkdir /tmp/fehler && cp /tmp/bau.log /tmp/fehler/bau.log || echo "kein Protokoll" > /tmp/fehler/bau.log
+          cd /tmp/fehler
+          git init -q -b android-app-fehler
+          git config user.name "Messfoto Bauautomat"
+          git config user.email "actions@github.com"
+          git add bau.log && git commit -qm "Fehler beim Bau $(date -u +%H:%M)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" android-app-fehler
+      - name: App auf den Zweig android-app legen
+        run: |
+          set -e
+          V=$(cat android/VERSION)
+          mkdir /tmp/aus
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/aus/MMC_Messfoto.apk
+          echo "MMC Messfoto Android-App $V, gebaut $(date -u +'%d.%m.%Y %H:%M') UTC" > /tmp/aus/VERSION.txt
+          cd /tmp/aus
+          git init -q -b android-app
+          git config user.name "Messfoto Bauautomat"
+          git config user.email "actions@github.com"
+          git add MMC_Messfoto.apk VERSION.txt
+          git commit -qm "MMC Messfoto Android-App $V"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" android-app
