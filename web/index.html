@@ -324,11 +324,11 @@ async function onMeasure(v){BT.lastVal=v;if(navigator.vibrate)navigator.vibrate(
 $('#gear').onclick=()=>{sheet(`<h3 style="margin-top:0">MMC Messfoto</h3><p class="sub">Version ${VERSION}</p>
 <p><b>Gerät:</b> ${BT.ch?esc(BT.dev.name||'GLM')+' verbunden':'nicht verbunden'}<br><b>Letzter Wert:</b> ${BT.lastVal==null?'noch keiner':fm(BT.lastVal)}</p>
 <p class="sub">Letzte Rohdaten vom GLM (für die Fehlersuche):<br><code>${esc(BT.last||'noch keine')}</code></p>
-<div class="row"><button class="grow" id="tv">Testwert senden</button>${BT.ch?'<button class="grow danger" id="dc">GLM trennen</button>':''}</div>${APP?'<div class="row" style="margin-top:8px"><button class="grow" id="ng">Anderen GLM wählen</button></div><p class="sub">Android-App, Version '+esc(APP.version())+'</p>':''}
+<div class="row"><button class="grow" id="tv">Testwert senden</button>${BT.ch?'<button class="grow danger" id="dc">GLM trennen</button>':''}</div>${APP?'<div class="row" style="margin-top:8px"><button class="grow" id="ng">Anderen GLM wählen</button><button class="grow" id="up">Nach Update suchen</button></div><p class="sub">Android-App, Version '+esc(APP.version())+'</p>':''}
 <p class="sub">"Testwert senden" tut so, als hätte der GLM gemessen. Damit kannst du die App auch ohne Gerät ausprobieren.</p>
 <p class="sub">Tastenkürzel am Rechner: A Auswahl, L Maßlinie, R Fenster, W Winkel, F Fläche, M neu messen, E Bild speichern, Entf löschen, Z zurück, Esc abbrechen.</p>
 <button class="pri" style="width:100%" id="cl">Schließen</button>`);
- $('#cl').onclick=closeSheet;if($('#ng'))$('#ng').onclick=()=>{closeSheet();btState('wait','Suche GLM ...');APP.neuesGeraet()};$('#tv').onclick=()=>{closeSheet();onMeasure(Math.round((0.5+Math.random()*3)*1000)/1000)};if($('#dc'))$('#dc').onclick=()=>{if(APP){APP.trennen();BT.ch=null;BT.dev=null;closeSheet();return}BT.tries=99;BT.dev.gatt.disconnect();BT.ch=null;BT.dev=null;btState('','GLM verbinden');closeSheet()}};
+ $('#cl').onclick=closeSheet;if($('#up'))$('#up').onclick=()=>{closeSheet();APP.updatePruefen()};if($('#ng'))$('#ng').onclick=()=>{closeSheet();btState('wait','Suche GLM ...');APP.neuesGeraet()};$('#tv').onclick=()=>{closeSheet();onMeasure(Math.round((0.5+Math.random()*3)*1000)/1000)};if($('#dc'))$('#dc').onclick=()=>{if(APP){APP.trennen();BT.ch=null;BT.dev=null;closeSheet();return}BT.tries=99;BT.dev.gatt.disconnect();BT.ch=null;BT.dev=null;btState('','GLM verbinden');closeSheet()}};
 
 /* ---------- Start ---------- */
 window.appZurueck=()=>{if($('#sheet').style.display!=='none'&&$('#sheet').style.display!==''){closeSheet();return true}if(S.view!=='projects'){$('#back').click();return true}return false};

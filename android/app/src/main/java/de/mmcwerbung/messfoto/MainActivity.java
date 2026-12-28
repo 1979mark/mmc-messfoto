@@ -4,6 +4,8 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
+import android.content.pm.PackageInstaller;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
@@ -50,7 +52,12 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -67,6 +74,11 @@ public class MainActivity extends Activity {
     static final UUID MELDUNG = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     static final byte[] START_BEFEHL = {(byte) 0xC0, 0x55, 0x02, 0x01, 0x00, 0x1A};
     static final int DATEI = 1, BT_AN = 2, RECHTE = 3;
+    // Updates kommen aus dem GitHub-Projekt 1979mark/mmc-messfoto, Zweig android-app
+    static final String UPDATE_INFO = "https://raw.githubusercontent.com/1979mark/mmc-messfoto/android-app/VERSION.txt";
+    static final String UPDATE_APK = "https://raw.githubusercontent.com/1979mark/mmc-messfoto/android-app/MMC_Messfoto.apk";
+    static final String INSTALL_AKTION = "de.mmcwerbung.messfoto.UPDATE_STATUS";
+    boolean updateLaeuft = false;
 
     WebView web;
     WebViewAssetLoader lader;
@@ -134,6 +146,8 @@ public class MainActivity extends Activity {
         });
 
         if (s != null) web.restoreState(s); else web.loadUrl(START);
+        // Beim Start einmal still nach einem Update sehen
+        haupt.postDelayed(() -> updatePruefen(false), 3000);
     }
 
     String version() {
@@ -169,6 +183,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean istVerbunden() { return verbunden; }
+
+        @JavascriptInterface
+        public void updatePruefen() { MainActivity.this.updatePruefen(true); }
 
         /** Bild, PDF oder Tabelle speichern (Bilder in die Galerie, Rest in Downloads) und danach teilen. */
         @JavascriptInterface
@@ -513,6 +530,107 @@ public class MainActivity extends Activity {
             haupt.post(() -> startActivity(Intent.createChooser(t, "Teilen mit")));
         } catch (Exception e) {
             meldung("Speichern ging nicht: " + e.getMessage());
+        }
+    }
+
+    // ------------------------------------------------------------ Update über GitHub
+
+    static int[] zahlen(String v) {
+        int[] z = new int[3];
+        String[] t = v.trim().split("\\.");
+        for (int i = 0; i < 3 && i < t.length; i++) try { z[i] = Integer.parseInt(t[i].replaceAll("\\D", "")); } catch (Exception ignored) { }
+        return z;
+    }
+
+    static boolean neuer(String a, String b) {
+        int[] x = zahlen(a), y = zahlen(b);
+        for (int i = 0; i < 3; i++) if (x[i] != y[i]) return x[i] > y[i];
+        return false;
+    }
+
+    /** Liest die Versionsdatei auf GitHub. manuell = true zeigt auch "Du hast schon die neueste Version". */
+    void updatePruefen(boolean manuell) {
+        if (updateLaeuft) return;
+        if (manuell) meldung("Suche nach Updates ...");
+        new Thread(() -> {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(UPDATE_INFO + "?t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                c.setUseCaches(false);
+                if (c.getResponseCode() != 200) { if (manuell) meldung("Update-Prüfung ging nicht (GitHub meldet " + c.getResponseCode() + ")."); return; }
+                String text;
+                try (InputStream ein = c.getInputStream()) { java.io.ByteArrayOutputStream p = new java.io.ByteArrayOutputStream(); byte[] b = new byte[4096]; int n; while ((n = ein.read(b)) > 0) p.write(b, 0, n); text = p.toString("UTF-8"); }
+                Matcher m = Pattern.compile("(\\d+\\.\\d+\\.\\d+)").matcher(text);
+                if (!m.find()) return;
+                String neu = m.group(1), alt = version();
+                if (neuer(neu, alt)) haupt.post(() -> new AlertDialog.Builder(this)
+                        .setTitle("Update verfügbar")
+                        .setMessage("MMC Messfoto " + neu + " ist da (installiert ist " + alt + "). Jetzt laden und installieren? Deine Projekte bleiben erhalten.")
+                        .setPositiveButton("Installieren", (d, x) -> { updateLaeuft = true; new Thread(this::updateLaden).start(); })
+                        .setNegativeButton("Später", null).show());
+                else if (manuell) meldung("Du hast schon die neueste Version (" + alt + ").");
+            } catch (Exception e) {
+                if (manuell) meldung("Keine Verbindung zu GitHub: " + e.getMessage());
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }).start();
+    }
+
+    void updateLaden() {
+        HttpURLConnection c = null;
+        try {
+            meldung("Update wird geladen ...");
+            c = (HttpURLConnection) new URL(UPDATE_APK + "?t=" + System.currentTimeMillis()).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(120000);
+            c.setUseCaches(false);
+            if (c.getResponseCode() != 200) { meldung("Update ließ sich nicht laden (Fehler " + c.getResponseCode() + ")."); return; }
+            long laenge = c.getContentLengthLong();
+            PackageInstaller pi = getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            sp.setAppPackageName(getPackageName());
+            if (laenge > 0) sp.setSize(laenge);
+            int id = pi.createSession(sp);
+            try (PackageInstaller.Session ses = pi.openSession(id)) {
+                try (OutputStream aus = ses.openWrite("MMC_Messfoto.apk", 0, laenge > 0 ? laenge : -1);
+                     InputStream ein = c.getInputStream()) {
+                    byte[] puffer = new byte[65536];
+                    int n;
+                    while ((n = ein.read(puffer)) > 0) aus.write(puffer, 0, n);
+                    ses.fsync(aus);
+                }
+                Intent zurueck = new Intent(this, MainActivity.class).setAction(INSTALL_AKTION).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                ses.commit(PendingIntent.getActivity(this, 7, zurueck, flags).getIntentSender());
+            }
+        } catch (Exception e) {
+            meldung("Update ging nicht: " + e.getMessage());
+        } finally {
+            if (c != null) c.disconnect();
+            updateLaeuft = false;
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (i != null && INSTALL_AKTION.equals(i.getAction())) installStatus(i);
+    }
+
+    @SuppressWarnings("deprecation")
+    void installStatus(Intent i) {
+        int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
+        if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent bestaetigen = i.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (bestaetigen != null) try { startActivity(bestaetigen); } catch (Exception e) { meldung("Installation ließ sich nicht starten."); }
+        } else if (st == PackageInstaller.STATUS_SUCCESS) {
+            meldung("MMC Messfoto ist aktualisiert.");
+        } else if (st != PackageInstaller.STATUS_FAILURE_ABORTED) {
+            String text = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            meldung("Update nicht installiert" + (text != null ? ": " + text : "."));
         }
     }
 
