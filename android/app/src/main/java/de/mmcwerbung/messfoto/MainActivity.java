@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
     BluetoothDevice geraet;
     BluetoothGattCharacteristic merkmal;
     boolean gewolltGetrennt = false, verbunden = false, sucht = false;
-    int versuche = 0;
+    int versuche = 0, suchRunden = 0;
     ScanCallback suche;
     AlertDialog auswahl;
     final List<BluetoothDevice> gefunden = new ArrayList<>();
@@ -308,7 +308,10 @@ public class MainActivity extends Activity {
         public void onConnectionStateChange(BluetoothGatt g, int st, int neu) {
             if (g != gatt) return;
             if (neu == BluetoothProfile.STATE_CONNECTED) {
-                g.discoverServices();
+                // Der GLM braucht nach dem Verbinden einen Moment, bevor er seine Dienste nennt
+                suchRunden = 0;
+                status("wait", "Verbinde ...");
+                haupt.postDelayed(() -> { if (g == gatt) g.discoverServices(); }, 700);
             } else if (neu == BluetoothProfile.STATE_DISCONNECTED) {
                 boolean war = verbunden;
                 verbunden = false;
@@ -332,8 +335,18 @@ public class MainActivity extends Activity {
         public void onServicesDiscovered(BluetoothGatt g, int st) {
             BluetoothGattService d = g.getService(DIENST);
             BluetoothGattCharacteristic m = d == null ? null : d.getCharacteristic(MERKMAL);
+            if (m == null) m = ersatzMerkmal(g);
+            String liste = dienstListe(g);
+            js("glmInfo", "Status " + st + ", Dienste: " + liste);
             if (m == null) {
-                meldung("Das Gerät ist kein passender Bosch GLM (Messdienst fehlt).");
+                if (suchRunden < 3) {
+                    // Zwischenspeicher von Android leeren und nochmal nachfragen
+                    suchRunden++;
+                    cacheLeeren(g);
+                    haupt.postDelayed(() -> { if (g == gatt) g.discoverServices(); }, 1000L * suchRunden);
+                    return;
+                }
+                meldung("Der GLM nennt keinen Messdienst. Gefunden: " + liste);
                 gewolltGetrennt = true;
                 trennenIntern();
                 status("aus", "GLM verbinden");
@@ -367,6 +380,36 @@ public class MainActivity extends Activity {
         @Override
         public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) { daten(c.getValue()); }
     };
+
+    static boolean standardDienst(UUID u) { return u.toString().endsWith("-0000-1000-8000-00805f9b34fb"); }
+
+    /** Falls der GLM einen anderen Messdienst hat: erstes eigenes Merkmal, das melden und beschrieben werden kann. */
+    BluetoothGattCharacteristic ersatzMerkmal(BluetoothGatt g) {
+        for (BluetoothGattService s : g.getServices()) {
+            if (standardDienst(s.getUuid())) continue;
+            for (BluetoothGattCharacteristic c : s.getCharacteristics()) {
+                int e = c.getProperties();
+                boolean meldet = (e & (BluetoothGattCharacteristic.PROPERTY_NOTIFY | BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0;
+                boolean schreibt = (e & (BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)) != 0;
+                if (meldet && schreibt) return c;
+            }
+        }
+        return null;
+    }
+
+    String dienstListe(BluetoothGatt g) {
+        StringBuilder b = new StringBuilder();
+        for (BluetoothGattService s : g.getServices()) {
+            if (b.length() > 0) b.append(" | ");
+            b.append(s.getUuid().toString(), 0, 8);
+            for (BluetoothGattCharacteristic c : s.getCharacteristics()) b.append(' ').append(c.getUuid().toString(), 0, 8).append('/').append(c.getProperties());
+        }
+        return b.length() == 0 ? "keine" : b.toString();
+    }
+
+    void cacheLeeren(BluetoothGatt g) {
+        try { g.getClass().getMethod("refresh").invoke(g); } catch (Exception ignored) { }
+    }
 
     @SuppressLint("MissingPermission")
     @SuppressWarnings("deprecation")
